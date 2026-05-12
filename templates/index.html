@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <!-- <meta charset задаёт кодировку страницы (UTF-8 для поддержки разных языков) -->
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- Настраивает масштаб страницы на мобильных устройствах -->
+
+  <title>Roboflow + Replit Example</title>
+  <!-- Заголовок вкладки браузера -->
+
+  <!-- Подключаем библиотеку inferencejs для работы модели компьютерного зрения Roboflow -->
+  <script src="https://cdn.jsdelivr.net/npm/inferencejs"></script>
+  
+  <!-- Подключаем внешний файл со стилями страницы -->
+  <link rel="stylesheet" href="/static/styles.css" />
+
+  <script>
+    // Публичный ключ Roboflow для доступа к модели (в реальном проекте лучше хранить в конфигурации)
+    var publishable_key = "rf_l8GLzZgLQL6gZLAin1iU";
+
+    // Порог уверенности: минимальное значение, при котором предсказание считается валидным
+    const CONFIDENCE_THRESHOLD = 0.1;
+    // Имя модели Roboflow, которая будет использоваться
+    const MODEL_NAME = "microsoft-coco";
+    // Версия выбранной модели
+    const MODEL_VERSION = 9;
+  </script>
+</head>
+
+<body>
+  <main>
+    <h1>Roboflow + Replit Web Example 🚀</h1>
+    <!-- Основной заголовок страницы с примером использования Roboflow в браузере -->
+
+    <p>Roboflow enables you to build and run custom computer vision models in your browser, on your device (i.e. NVIDIA
+      Jetson, Luxonis OAK, via Docker), and via API.
+    </p>
+    <!-- Краткое описание возможностей Roboflow по запуску моделей компьютерного зрения -->
+
+    <p>The below example runs <a href="https://universe.roboflow.com/jacob-solawetz/microsoft-coco">Microsoft's
+        COCO</a> model to identify common objects, which is one of 50,000 open source models ready to use on <a
+        href="https://universe.roboflow.com">Roboflow Universe</a></p>
+    <!-- Пояснение, что в примере используется модель COCO для распознавания объектов -->
+
+    <p>Using the demo below, you can identify <a href="https://universe.roboflow.com/jacob-solawetz/microsoft-coco">80
+        different objects</a> using your webcam, from people to chairs to cups.</p>
+    <!-- Описание, какие объекты может распознавать модель в демо -->
+
+    <p id="loading">Loading...</p>
+    <!-- Текстовый индикатор загрузки, который можно скрыть после инициализации модели -->
+
+    <section class="infer-widget">
+      <!-- Обёртка для виджета вывода результатов распознавания -->
+
+      <canvas width="640" height="480" id="video_canvas"></canvas>
+      <!-- Canvas, на который рисуется изображение с вебкамеры и поверх него — рамки объектов -->
+    </section>
+
+    <section id="settings">
+      <!-- Блок настроек параметров распознавания -->
+
+      <label for="confidence">Prediction Confidence %</label><br>
+      <!-- Подпись к слайдеру порога уверенности модели -->
+
+      <input type="range" min="1" max="100" value="60" class="slider" id="confidence">
+      <!-- Слайдер для изменения процента уверенности, с которым принимаются предсказания -->
+    </section>
+
+    <section class="links">
+      <!-- Блок с ссылками на документацию и примеры Roboflow -->
+
+      <a href="https://blog.roboflow.com/getting-started-with-roboflow/" class="styled-button">Build a Custom Model</a>
+      <!-- Кнопка-ссылка на руководство по созданию собственной модели -->
+
+      <a href="https://universe.roboflow.com" class="styled-button styled-button-turqouise">Explore 50k+
+        Models and Datasets</a>
+      <!-- Кнопка-ссылка на Roboflow Universe с готовыми моделями и датасетами -->
+    </section>
+
+    <script src="/static/script.js"></script>
+    <!-- Подключение пользовательского скрипта, который инициализирует модель и обрабатывает вебкамеру -->
+  </main>
+</body>
+
+</html>
