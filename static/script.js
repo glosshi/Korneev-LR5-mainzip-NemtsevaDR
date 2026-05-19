@@ -1,64 +1,44 @@
-// To display predictions, this app has:
-// 1. A video that shows a feed from the user's webcam
-// 2. A canvas that appears over the video and shows predictions
-// When the page loads, a user is asked to give webcam permission.
-// After this happens, the model initializes and starts to make predictions
-// On the first prediction, an initialiation step happens in detectFrame()
-// to prepare the canvas on which predictions are displayed.
-
-// Словарь, в котором запоминается цвет рамки для каждого класса объекта
+// Блок 1. Глобальные переменные и начальная настройка
 var bounding_box_colors = {};
+// Словарь для хранения цвета рамки каждого класса объекта.
 
 var user_confidence = 0.6;
-// Минимальная уверенность, начиная с которой предсказание будет отображаться
+// Пользовательский порог уверенности: объекты с confidence ниже этого значения не отображаются.
 
-// Список возможных цветов рамок; по одному цвету на каждый класс
 var color_choices = [
-  "#C7FC00",
-  "#FF00FF",
-  "#8622FF",
-  "#FE0056",
-  "#00FFCE",
-  "#FF8000",
-  "#00B7EB",
-  "#FFFF00",
-  "#0E7AFE",
-  "#FFABAB",
-  "#0000FF",
-  "#CCCCCC",
+  "#C7FC00", "#FF00FF", "#8622FF", "#FE0056",
+  "#00FFCE", "#FF8000", "#00B7EB", "#FFFF00",
+  "#0E7AFE", "#FFABAB", "#0000FF", "#CCCCCC",
 ];
+// Набор доступных цветов для рамок.
 
 var canvas_painted = false;
-// Флаг: уже ли «привязали» canvas к положению видео
+// Флаг показывает, был ли canvas уже позиционирован поверх видео.
 
 var canvas = document.getElementById("video_canvas");
-// Получаем canvas, на котором будем рисовать рамки
-
 var ctx = canvas.getContext("2d");
-// Контекст рисования 2D для canvas
+// Получение canvas и его 2D-контекста для рисования.
 
 const inferEngine = new inferencejs.InferenceEngine();
-// Создаём объект движка Roboflow Inference
+// Создание объекта движка распознавания Roboflow.
 
 var modelWorkerId = null;
-// Идентификатор воркера модели; появится после инициализации
+// Переменная для хранения идентификатора worker модели.
 
 
+// Блок 2. Основной цикл обработки кадров
 function detectFrame() {
-  // Основной цикл обработки кадров:
-  // • ждём инициализации модели,
-  // • отправляем текущий кадр в модель,
-  // • рисуем рамки на canvas
+  // Функция отвечает за покадровое распознавание объектов.
 
   if (!modelWorkerId) return requestAnimationFrame(detectFrame);
-  // Если модель ещё не готова, ждём следующий кадр
+  // Пока worker модели не создан, цикл просто ожидает следующего кадра.
 
   inferEngine.infer(modelWorkerId, new inferencejs.CVImage(video)).then(function(predictions) {
-    // Отправляем текущее изображение с видео в модель и получаем массив предсказаний
+    // infer() запускает распознавание на текущем кадре видео.
+    // CVImage преобразует кадр из video в формат, пригодный для модели.
 
     if (!canvas_painted) {
-      // Первый запуск: выставляем позицию canvas поверх видео и прячем индикатор загрузки
-
+      // Блок 2.1. Первичная подготовка canvas при первом предсказании
       var video_start = document.getElementById("video1");
 
       canvas.top = video_start.top;
@@ -66,59 +46,61 @@ function detectFrame() {
       canvas.style.top = video_start.top + "px";
       canvas.style.left = video_start.left + "px";
       canvas.style.position = "absolute";
+      // Canvas позиционируется поверх видеопотока.
+
       video_start.style.display = "block";
       canvas.style.display = "absolute";
       canvas_painted = true;
+      // После первой инициализации повторная настройка уже не нужна.
 
       var loading = document.getElementById("loading");
       loading.style.display = "none";
-      // Прячем текст «Loading...», когда поток и canvas готовы
+      // Скрывается надпись Loading..., когда модель и поток готовы.
     }
 
     requestAnimationFrame(detectFrame);
-    // Планируем обработку следующего кадра
+    // Планируется обработка следующего кадра.
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    // Очищаем canvas перед отрисовкой новых рамок
+    // Очистка canvas перед новой отрисовкой результатов.
 
     if (video) {
-      drawBoundingBoxes(predictions, ctx)
-      // Отрисовываем рамки вокруг найденных объектов
+      drawBoundingBoxes(predictions, ctx);
+      // Вызов функции отрисовки рамок и подписей.
     }
   });
 }
 
+
+// Блок 3. Отрисовка результатов распознавания
 function drawBoundingBoxes(predictions, ctx) {
-  // Проходим по всем предсказаниям модели и рисуем рамки и подписи
+  // Функция перебирает все найденные объекты и рисует рамки на canvas.
 
   for (var i = 0; i < predictions.length; i++) {
     var confidence = predictions[i].confidence;
-    // Достаём confidence для текущего объекта
+    // Извлекается значение уверенности для текущего предсказания.
 
-    console.log(user_confidence)
-    // Выводим текущий порог уверенности в консоль (для отладки)
+    console.log(user_confidence);
+    // Отладочный вывод текущего порога confidence.
 
     if (confidence < user_confidence) {
-      continue
-      // Пропускаем объекты, уверенность по которым ниже выбранного пользователем порога
+      continue;
+      // Если уверенность ниже пользовательского порога, объект не отображается.
     }
 
     if (predictions[i].class in bounding_box_colors) {
       ctx.strokeStyle = bounding_box_colors[predictions[i].class];
-      // Если для этого класса уже выбран цвет, используем его
+      // Если цвет для данного класса уже сохранён, используется он.
     } else {
-      var color =
-        color_choices[Math.floor(Math.random() * color_choices.length)];
-      // Берём случайный цвет из доступного списка
+      var color = color_choices[Math.floor(Math.random() * color_choices.length)];
+      // Случайным образом выбирается новый цвет рамки.
 
       ctx.strokeStyle = color;
-      // Задаём этот цвет для линии рамки
-
       color_choices.splice(color_choices.indexOf(color), 1);
-      // Удаляем цвет из списка, чтобы он не повторялся для другого класса
+      // Выбранный цвет удаляется из списка, чтобы не повторяться.
 
       bounding_box_colors[predictions[i].class] = color;
-      // Запоминаем выбранный цвет за конкретным классом объекта
+      // Цвет закрепляется за конкретным классом объектов.
     }
 
     var prediction = predictions[i];
@@ -126,106 +108,117 @@ function drawBoundingBoxes(predictions, ctx) {
     var y = prediction.bbox.y - prediction.bbox.height / 2;
     var width = prediction.bbox.width;
     var height = prediction.bbox.height;
-    // Перевод центра bbox в координаты левого верхнего угла
+    // Координаты bbox переводятся из центра прямоугольника в левый верхний угол.
 
     ctx.rect(x, y, width, height);
-    // Рисуем прямоугольник рамки
+    // Формируется контур прямоугольной рамки.
 
     ctx.fillStyle = "rgba(0, 0, 0, 0)";
     ctx.fill();
-    // Не заливаем рамку, остаётся прозрачной
+    // Рамка остаётся прозрачной внутри.
 
     ctx.fillStyle = ctx.strokeStyle;
     ctx.lineWidth = "4";
     ctx.strokeRect(x, y, width, height);
-    // Обводим рамку выбранным цветом нужной толщины
+    // Рисуется видимая граница рамки.
 
     ctx.font = "25px Arial";
     ctx.fillText(prediction.class + " " + Math.round(confidence * 100) + "%", x, y - 10);
-    // Подписываем класс и процент уверенности над рамкой
+    // Над рамкой выводятся название класса и процент уверенности.
   }
 }
 
+
+// Блок 4. Работа с веб-камерой и запуск модели
 function webcamInference() {
-  // Запрашиваем доступ к вебкамере, создаём <video>, запускаем поток и модель
+  // Функция запрашивает доступ к камере, создаёт video и запускает worker модели.
 
   var loading = document.getElementById("loading");
   loading.style.display = "block";
-  // Показываем текст «Loading...», пока всё инициализируется
+  // Показывается индикатор загрузки.
 
   navigator.mediaDevices
     .getUserMedia({ video: { facingMode: "environment" } })
-    // Просим доступ к камере (обычно задней, если есть)
+    // getUserMedia() запрашивает видеопоток с камеры устройства.
 
     .then(function(stream) {
       video = document.createElement("video");
       video.srcObject = stream;
       video.id = "video1";
-      // Создаём элемент <video> и привязываем к нему поток с камеры
+      // Создаётся HTMLVideoElement и связывается с потоком камеры.
 
       video.style.display = "none";
-      // Сначала прячем видео, пока оно не готово
+      // Пока поток не подготовлен, видео скрыто.
 
       video.setAttribute("playsinline", "");
-      // Атрибут для корректного отображения видео в мобильных браузерах
+      // Атрибут нужен для корректного воспроизведения на мобильных устройствах.
 
       document.getElementById("video_canvas").after(video);
-      // Вставляем <video> в DOM сразу после canvas
+      // Видео вставляется в DOM рядом с canvas.
 
       video.onloadedmetadata = function() {
         video.play();
-        // Когда доступны метаданные, запускаем воспроизведение
+        // После загрузки метаданных запускается воспроизведение потока.
       }
 
       video.onplay = function() {
-        // При старте воспроизведения устанавливаем размеры видео и canvas
-
+        // Блок 4.1. Синхронизация размеров video и canvas
         height = video.videoHeight;
         width = video.videoWidth;
+        // Получаются реальные размеры видеопотока.
 
-        // Устанавливаем размеры видео
         video.width = width;
         video.height = height;
         video.style.width = 640 + "px";
         video.style.height = 480 + "px";
+        // Настраиваются размеры HTML-элемента video.
 
-        // Подгоняем canvas под такие же визуальные размеры
         canvas.style.width = 640 + "px";
         canvas.style.height = 480 + "px";
         canvas.width = width;
         canvas.height = height;
+        // Canvas подгоняется под размеры видео.
 
         document.getElementById("video_canvas").style.display = "block";
-        // Показываем canvas, когда поток полностью готов
+        // Canvas становится видимым после подготовки видеопотока.
       };
 
       ctx.scale(1, 1);
-      // Масштаб контекста оставляем единичным (без доп. масштабирования)
+      // Масштабирование не изменяется, сохраняется стандартный масштаб.
 
-      inferEngine.startWorker(MODEL_NAME, MODEL_VERSION, publishable_key, [{ scoreThreshold: CONFIDENCE_THRESHOLD }])
-        // Запускаем воркер с моделью Roboflow с заданным порогом scoreThreshold
+      inferEngine.startWorker(
+        MODEL_NAME,
+        MODEL_VERSION,
+        publishable_key,
+        [{ scoreThreshold: CONFIDENCE_THRESHOLD }]
+      )
+      // startWorker() загружает модель Roboflow и запускает фоновый worker для инференса.
 
-        .then((id) => {
-          modelWorkerId = id;
-          // Запоминаем id воркера модели
+      .then((id) => {
+        modelWorkerId = id;
+        // Сохраняется идентификатор worker модели.
 
-          detectFrame();
-          // Стартуем цикл обработки кадров
-        });
+        detectFrame();
+        // После успешного запуска модели начинается цикл распознавания кадров.
+      });
     })
     .catch(function(err) {
       console.log(err);
-      // В случае ошибки доступа к камере или инициализации выводим её в консоль
+      // Если доступ к камере не получен или модель не запустилась, ошибка выводится в консоль.
     });
 }
 
+
+// Блок 5. Изменение пользовательского порога confidence
 function changeConfidence () {
-  // Обновляем порог уверенности, когда пользователь двигает слайдер
   user_confidence = document.getElementById("confidence").value / 100;
+  // Значение со слайдера переводится из процентов в число от 0 до 1.
 }
 
+
+// Блок 6. Инициализация обработчиков и запуск приложения
 document.getElementById("confidence").addEventListener("input", changeConfidence);
-// Вешаем обработчик на изменение значения слайдера Confidence
+// addEventListener() отслеживает движение ползунка и обновляет порог уверенности.
 
 webcamInference();
-// При загрузке скрипта сразу запускаем процесс работы с вебкамерой и моделью
+// При загрузке script.js автоматически запускается работа с камерой и моделью.

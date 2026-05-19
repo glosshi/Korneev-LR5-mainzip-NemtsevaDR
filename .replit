@@ -1,37 +1,73 @@
+# Блок 1. Команда запуска приложения
 # The command that runs the program. If the interpreter field is set, it will have priority and this run command will do nothing
 run = "python3 main.py"
+# Указывает команду, которая запускает основное приложение.
+# Здесь выполняется файл main.py через интерпретатор Python 3.
 
+# Блок 2. Язык проекта и точка входа
 # The primary language of the repl. There can be others, though!
 language = "python3"
+# Определяет основной язык реплики как Python 3.
+
 entrypoint = "main.py"
+# Указывает главный файл проекта, с которого начинается выполнение приложения.
+
+# Блок 3. Скрытые файлы и папки
 # A list of globs that specify which files and directories should
 # be hidden in the workspace.
 hidden = ["venv", ".config", "**/__pycache__", "**/.mypy_cache", "**/*.pyc"]
-modules = ["python-3.10"]
+# Список путей и шаблонов, которые нужно скрыть в рабочем пространстве.
+# Сюда входят виртуальное окружение, кэш Python и служебные файлы.
 
+# Блок 4. Подключаемые модули среды Replit
+modules = ["python-3.10"]
+# Указывает модуль окружения, соответствующий версии Python 3.10.
+# Это нужно для корректной работы интерпретатора в Replit.
+
+# Блок 5. Настройки Nix-окружения
 # Specifies which nix channel to use when building the environment.
 [nix]
 channel = "stable-22_11"
+# Определяет используемую стабильную версию Nix-канала.
+
 packages = ["gdb"]
+# Подключает системный пакет gdb.
+# Этот отладчик полезен для диагностики ошибок при разработке и тестировании.
 
+# Блок 6. Переменные окружения
 [env]
+# Раздел для дополнительных переменных окружения.
+# В данном файле значения не заданы, но раздел предусмотрен для расширения конфигурации.
 
+# Блок 7. Настройки модульного тестирования
 # Enable unit tests. This is only supported for a few languages.
 [unitTest]
 language = "python3"
+# Включает поддержку unit-тестов для Python 3.
 
+# Блок 8. Настройки импорта из GitHub
 # These are the files that need to be preserved when this 
 # language template is used as the base language template
 # for Python repos imported from GitHub
 [gitHubImport]
 requiredFiles = [".replit", "replit.nix", ".config", "venv"]
+# Перечисляет файлы и каталоги, которые должны сохраняться при импорте репозитория из GitHub.
+# Это обеспечивает сохранение конфигурации проекта и окружения.
 
+# Блок 9. Настройки деплоя
 [deployment]
 run = ["sh", "-c", "python3 main.py"]
+# Задаёт команду запуска приложения при публикации или развертывании.
 
+# Блок 10. Настройка портов
 [[ports]]
 localPort = 5000
 externalPort = 80
+# Связывает локальный порт приложения 5000 с внешним портом 80.
+# Это необходимо для доступа к веб-приложению из браузера.
 
+# Блок 11. Режим работы агента
 [agent]
 expertMode = true
+# Включает экспертный режим агента Replit.
+# Этот параметр влияет на дополнительные возможности среды разработки.

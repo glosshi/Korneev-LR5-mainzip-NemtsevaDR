@@ -2,86 +2,84 @@
 <html>
 
 <head>
+  <!-- Блок 1. Служебные метаданные HTML-документа -->
   <meta charset="UTF-8">
-  <!-- <meta charset задаёт кодировку страницы (UTF-8 для поддержки разных языков) -->
+  <!-- Задаёт кодировку UTF-8 для корректного отображения текста. -->
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <!-- Настраивает масштаб страницы на мобильных устройствах -->
+  <!-- Делает страницу адаптивной для разных размеров экрана. -->
 
   <title>Roboflow + Replit Example</title>
-  <!-- Заголовок вкладки браузера -->
+  <!-- Заголовок вкладки браузера. -->
 
-  <!-- Подключаем библиотеку inferencejs для работы модели компьютерного зрения Roboflow -->
+  <!-- Блок 2. Подключение внешних библиотек и таблицы стилей -->
   <script src="https://cdn.jsdelivr.net/npm/inferencejs"></script>
-  
-  <!-- Подключаем внешний файл со стилями страницы -->
+  <!-- Подключение inferencejs — библиотеки Roboflow для распознавания объектов в браузере. -->
+
   <link rel="stylesheet" href="/static/styles.css" />
+  <!-- Подключение внешнего CSS-файла со стилями интерфейса. -->
 
+  <!-- Блок 3. Конфигурация модели распознавания -->
   <script>
-    // Публичный ключ Roboflow для доступа к модели (в реальном проекте лучше хранить в конфигурации)
     var publishable_key = "rf_l8GLzZgLQL6gZLAin1iU";
+    // Публичный ключ Roboflow для доступа к модели.
 
-    // Порог уверенности: минимальное значение, при котором предсказание считается валидным
     const CONFIDENCE_THRESHOLD = 0.1;
-    // Имя модели Roboflow, которая будет использоваться
+    // Базовый порог уверенности модели при запуске worker.
+
     const MODEL_NAME = "microsoft-coco";
-    // Версия выбранной модели
+    // Имя модели компьютерного зрения.
+
     const MODEL_VERSION = 9;
+    // Версия модели Roboflow.
   </script>
 </head>
 
 <body>
   <main>
+    <!-- Блок 4. Основной пользовательский интерфейс -->
     <h1>Roboflow + Replit Web Example 🚀</h1>
-    <!-- Основной заголовок страницы с примером использования Roboflow в браузере -->
+    <!-- Заголовок приложения. -->
 
-    <p>Roboflow enables you to build and run custom computer vision models in your browser, on your device (i.e. NVIDIA
-      Jetson, Luxonis OAK, via Docker), and via API.
-    </p>
-    <!-- Краткое описание возможностей Roboflow по запуску моделей компьютерного зрения -->
+    <p>Roboflow enables you to build and run custom computer vision models in your browser...</p>
+    <!-- Информационное описание назначения приложения. -->
 
-    <p>The below example runs <a href="https://universe.roboflow.com/jacob-solawetz/microsoft-coco">Microsoft's
-        COCO</a> model to identify common objects, which is one of 50,000 open source models ready to use on <a
-        href="https://universe.roboflow.com">Roboflow Universe</a></p>
-    <!-- Пояснение, что в примере используется модель COCO для распознавания объектов -->
+    <p>The below example runs <a href="https://universe.roboflow.com/jacob-solawetz/microsoft-coco">Microsoft's COCO</a> model...</p>
+    <!-- Описание используемой модели. -->
 
-    <p>Using the demo below, you can identify <a href="https://universe.roboflow.com/jacob-solawetz/microsoft-coco">80
-        different objects</a> using your webcam, from people to chairs to cups.</p>
-    <!-- Описание, какие объекты может распознавать модель в демо -->
+    <p>Using the demo below, you can identify 80 different objects using your webcam...</p>
+    <!-- Дополнительная информация о возможностях модели. -->
 
     <p id="loading">Loading...</p>
-    <!-- Текстовый индикатор загрузки, который можно скрыть после инициализации модели -->
+    <!-- Текстовый индикатор загрузки модели и видеопотока. -->
 
     <section class="infer-widget">
-      <!-- Обёртка для виджета вывода результатов распознавания -->
-
+      <!-- Блок 5. Область визуализации результатов -->
       <canvas width="640" height="480" id="video_canvas"></canvas>
-      <!-- Canvas, на который рисуется изображение с вебкамеры и поверх него — рамки объектов -->
+      <!-- Canvas используется для отрисовки рамок и подписей поверх видео. -->
     </section>
 
     <section id="settings">
-      <!-- Блок настроек параметров распознавания -->
-
+      <!-- Блок 6. Настройки распознавания -->
       <label for="confidence">Prediction Confidence %</label><br>
-      <!-- Подпись к слайдеру порога уверенности модели -->
+      <!-- Подпись к ползунку confidence. -->
 
       <input type="range" min="1" max="100" value="60" class="slider" id="confidence">
-      <!-- Слайдер для изменения процента уверенности, с которым принимаются предсказания -->
+      <!-- Ползунок позволяет пользователю изменять минимальный уровень отображаемой уверенности. -->
     </section>
 
     <section class="links">
-      <!-- Блок с ссылками на документацию и примеры Roboflow -->
-
+      <!-- Блок 7. Навигационные ссылки -->
       <a href="https://blog.roboflow.com/getting-started-with-roboflow/" class="styled-button">Build a Custom Model</a>
-      <!-- Кнопка-ссылка на руководство по созданию собственной модели -->
+      <!-- Ссылка на руководство по созданию модели. -->
 
-      <a href="https://universe.roboflow.com" class="styled-button styled-button-turqouise">Explore 50k+
-        Models and Datasets</a>
-      <!-- Кнопка-ссылка на Roboflow Universe с готовыми моделями и датасетами -->
+      <a href="https://universe.roboflow.com" class="styled-button styled-button-turqouise">Explore 50k+ Models and Datasets</a>
+      <!-- Ссылка на Roboflow Universe. -->
     </section>
 
+    <!-- Блок 8. Подключение клиентского JavaScript-кода -->
     <script src="/static/script.js"></script>
-    <!-- Подключение пользовательского скрипта, который инициализирует модель и обрабатывает вебкамеру -->
+    <!-- Подключается файл, который запускает камеру, модель и распознавание объектов. -->
   </main>
 </body>
 
